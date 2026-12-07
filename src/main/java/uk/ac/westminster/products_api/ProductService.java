@@ -1,50 +1,41 @@
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+import uk.ac.westminster.products_api.exception.ProductNotFoundException;
+import uk.ac.westminster.products_api.repository.ProductRepository;
+
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
 
-    private List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
+    // The interface, never the implementation.
+    private final ProductRepository repository;
 
-    public ProductService() {
-        products.add(new DigitalProduct(
-                nextId++, "Clean Code (E-book)", 29.99,
-                "/downloads/clean-code.pdf", 4.2
-        ));
-
-        products.add(new PhysicalProduct(
-                nextId++, "27-inch Monitor", 249.99,
-                5.4, "61cm x 41cm x 18cm"
-        ));
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
 
     public List<Product> getAllProducts() {
-        return products;
+        return repository.findAll();
     }
 
-    public Optional<Product> getProductById(Long id) {
-        return products.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst();
+    public Product getProductById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product addProduct(Product product) {
-        product.setId(nextId++);
-        products.add(product);
-        return product;
+        return repository.save(product);
     }
 
     public void deleteProduct(Long id) {
-        products.removeIf(p -> p.getId().equals(id));
+        getProductById(id); // throws ProductNotFoundException (404) if missing
+        repository.delete(id);
     }
 
     public List<Product> findByName(String name) {
-        return products.stream()
+        return repository.findAll().stream()
                 .filter(p -> p.getName().contains(name))
                 .toList();
     }

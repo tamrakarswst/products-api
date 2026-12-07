@@ -1,21 +1,21 @@
-
 package uk.ac.westminster.products_api;
 
+import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 public class ProductController {
 
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
+    private final JsonMapper jsonMapper;
 
-    @Autowired
-    private JsonMapper jsonMapper;
+    public ProductController(ProductService productService, JsonMapper jsonMapper) {
+        this.productService = productService;
+        this.jsonMapper = jsonMapper;
+    }
 
     @GetMapping("/products")
     public List<Product> getAllProducts() {
@@ -24,7 +24,7 @@ public class ProductController {
 
     @GetMapping("/products/{id}")
     public Product getProductById(@PathVariable Long id) {
-        return productService.getProductById(id).orElse(null);
+        return productService.getProductById(id);
     }
 
     @PostMapping("/products")
